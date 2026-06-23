@@ -27,7 +27,12 @@ app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dgallia-clave-secreta-c
 db_url = os.environ.get("DATABASE_URL", "")
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
-app.config["SQLALCHEMY_DATABASE_URI"] = db_url or f"sqlite:///{os.path.join(BASE_DIR, 'instance', 'dgallia.db')}"
+
+# Carpeta para la base SQLite (se crea si no existe, necesario en Render)
+INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
+os.makedirs(INSTANCE_DIR, exist_ok=True)
+
+app.config["SQLALCHEMY_DATABASE_URI"] = db_url or f"sqlite:///{os.path.join(INSTANCE_DIR, 'dgallia.db')}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
