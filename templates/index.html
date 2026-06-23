@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<!-- ===== HERO ===== -->
+<header class="hero" id="inicio">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="eyebrow">Pastelería artesanal</span>
+        <h1 class="mt-2 mb-3">Endulza tus<br>momentos con <em>D'Gallia</em></h1>
+        <p class="lead mb-4">Tortas, cheesecakes y postres horneados a mano el mismo día. Ingredientes seleccionados y ese sabor casero que se nota en cada bocado.</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="#catalogo" class="btn btn-cereza">Ver catálogo <i class="bi bi-arrow-right ms-1"></i></a>
+          <a href="#historia" class="btn btn-contorno">Nuestra historia</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-img-wrap">
+          <img src="https://images.unsplash.com/photo-1535141192574-5d4897c12636?w=900&q=80" alt="Torta artesanal D'Gallia" class="img-fluid">
+          <div class="hero-badge" style="top:18px;left:-10px">
+            <span class="num">100%</span>
+            <small>Artesanal<br>y fresco</small>
+          </div>
+          <div class="hero-badge" style="bottom:18px;right:-10px">
+            <span class="num">4.9★</span>
+            <small>Clientes<br>felices</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== CATÁLOGO ===== -->
+<section class="py-5" id="catalogo">
+  <div class="container py-4">
+    <div class="text-center seccion-titulo mb-4">
+      <span class="eyebrow">Nuestras delicias</span>
+      <h2 class="mt-1">El catálogo</h2>
+      <div class="divisor"></div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
+      <a href="{{ url_for('index') }}#catalogo" class="chip-categoria {% if categoria_activa=='Todas' %}activo{% endif %}">Todas</a>
+      {% for cat in categorias %}
+        <a href="{{ url_for('index', categoria=cat) }}#catalogo" class="chip-categoria {% if categoria_activa==cat %}activo{% endif %}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+
+    <!-- Productos -->
+    <div class="row g-4">
+      {% for p in productos %}
+      <div class="col-md-6 col-lg-4 col-xl-3">
+        <article class="card-producto">
+          <div class="foto">
+            {% if p.imagen %}
+              <img src="{{ p.imagen }}" alt="{{ p.nombre }}">
+            {% else %}
+              <img src="https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=600&q=80" alt="{{ p.nombre }}">
+            {% endif %}
+            <span class="etiqueta">{{ p.categoria }}</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <h5>{{ p.nombre }}</h5>
+            <p class="desc">{{ p.descripcion }}</p>
+            <div class="d-flex justify-content-between align-items-end mt-auto">
+              <div>
+                <div class="precio">S/ {{ "%.2f"|format(p.precio) }}</div>
+                {% if p.stock <= 5 %}<span class="stock-bajo"><i class="bi bi-exclamation-circle"></i> ¡Últimas {{ p.stock }}!</span>{% endif %}
+              </div>
+              <button class="btn btn-cereza btn-sm agregar"
+                      data-id="{{ p.id }}" data-nombre="{{ p.nombre }}" data-precio="{{ p.precio }}">
+                <i class="bi bi-bag-plus"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+      {% else %}
+        <p class="text-center text-muted">No hay productos en esta categoría todavía.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ===== HISTORIA ===== -->
+<section class="historia py-5" id="historia">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <img src="https://images.unsplash.com/photo-1556217477-d325251ece38?w=800&q=80" alt="Repostera de D'Gallia" class="img-fluid">
+      </div>
+      <div class="col-lg-6">
+        <span class="eyebrow" style="letter-spacing:4px;text-transform:uppercase;font-size:.78rem;color:var(--oro);font-weight:600">Nuestra historia</span>
+        <h2 class="mt-2 mb-3" style="color:var(--cereza-osc)">Repostería con alma casera</h2>
+        <p class="text-muted">D'Gallia nació del sueño de Dayana por convertir la repostería en una experiencia. Lo que empezó como tortas para la familia se volvió un pequeño taller donde cada pedido se prepara a mano, con ingredientes frescos y muchísimo cariño.</p>
+        <p class="text-muted">No usamos premezclas ni conservantes: horneamos el mismo día para que llegue a tu mesa tal como debe ser.</p>
+        <div class="row g-3 mt-2">
+          <div class="col-4 text-center">
+            <div class="firma" style="font-size:2rem">+500</div><small class="text-muted">Tortas entregadas</small>
+          </div>
+          <div class="col-4 text-center">
+            <div class="firma" style="font-size:2rem">15</div><small class="text-muted">Recetas propias</small>
+          </div>
+          <div class="col-4 text-center">
+            <div class="firma" style="font-size:2rem">100%</div><small class="text-muted">Hecho a mano</small>
+          </div>
+        </div>
+        <p class="firma mt-3 mb-0">Dayana ✿</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Botón flotante carrito ===== -->
+<button class="fab-carrito" data-bs-toggle="offcanvas" data-bs-target="#carrito">
+  <i class="bi bi-bag-heart"></i>
+  <span class="badge" id="contador-carrito">0</span>
+</button>
+
+<!-- ===== Offcanvas carrito ===== -->
+<div class="offcanvas offcanvas-end" id="carrito" style="width:380px">
+  <div class="offcanvas-header" style="background:var(--crema-2)">
+    <h5 class="offcanvas-title" style="font-family:'Playfair Display',serif"><i class="bi bi-bag-heart me-2"></i>Tu pedido</h5>
+    <button class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+    <div id="lista-carrito" class="flex-grow-1">
+      <p class="text-center text-muted mt-5" id="carrito-vacio"><i class="bi bi-cart-x fs-1 d-block mb-2"></i>Tu carrito está vacío</p>
+    </div>
+    <div id="resumen-carrito" class="d-none">
+      <hr>
+      <div class="d-flex justify-content-between mb-3">
+        <span class="fw-600">Total</span>
+        <span class="fw-bold fs-5" style="color:var(--cereza)">S/ <span id="total-carrito">0.00</span></span>
+      </div>
+      <div class="mb-2"><input type="text" class="form-control" id="cli-nombre" placeholder="Tu nombre *"></div>
+      <div class="mb-2"><input type="email" class="form-control" id="cli-email" placeholder="Correo (opcional)"></div>
+      <div class="mb-3"><input type="text" class="form-control" id="cli-telefono" placeholder="Teléfono (opcional)"></div>
+      <button class="btn btn-cereza w-100" id="btn-pedir"><i class="bi bi-whatsapp me-1"></i> Confirmar pedido</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/storefront.js') }}"></script>
+{% endblock %}

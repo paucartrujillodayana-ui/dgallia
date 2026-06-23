@@ -1,0 +1,129 @@
+{% extends "admin/base_admin.html" %}
+{% set seccion = 'dashboard' %}
+{% block titulo %}Dashboard · D'Gallia{% endblock %}
+{% block encabezado %}Dashboard{% endblock %}
+
+{% block contenido %}
+<!-- Tarjetas de resumen -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="icono"><i class="bi bi-box-seam"></i></div>
+      <div>
+        <div class="valor">{{ total_productos }}</div>
+        <div class="label">Productos en catálogo</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card oro">
+      <div class="icono"><i class="bi bi-cash-coin"></i></div>
+      <div>
+        <div class="valor">S/ {{ "%.2f"|format(ingresos) }}</div>
+        <div class="label">Ingresos totales</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card choco">
+      <div class="icono"><i class="bi bi-receipt"></i></div>
+      <div>
+        <div class="valor">{{ total_ventas }}</div>
+        <div class="label">Pedidos realizados</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="icono"><i class="bi bi-people"></i></div>
+      <div>
+        <div class="valor">{{ total_clientes }}</div>
+        <div class="label">Clientes registrados</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Gráfico de ventas -->
+  <div class="col-lg-7">
+    <div class="panel">
+      <h5><i class="bi bi-graph-up-arrow me-2" style="color:var(--cereza)"></i>Ventas de los últimos 6 meses</h5>
+      <canvas id="graficoVentas" height="120"></canvas>
+    </div>
+  </div>
+  <!-- Top productos -->
+  <div class="col-lg-5">
+    <div class="panel">
+      <h5><i class="bi bi-trophy me-2" style="color:var(--oro)"></i>Más vendidos</h5>
+      <canvas id="graficoTop" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Últimos pedidos -->
+<div class="panel">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h5 class="mb-0"><i class="bi bi-clock-history me-2" style="color:var(--cereza)"></i>Últimos pedidos</h5>
+    <a href="{{ url_for('admin_movimientos') }}" class="btn btn-contorno btn-sm">Ver todos</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table tabla-dgallia align-middle">
+      <thead><tr><th>#</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Estado</th></tr></thead>
+      <tbody>
+        {% for v in ultimas_ventas %}
+        <tr>
+          <td class="fw-600">#{{ v.id }}</td>
+          <td>{{ v.cliente.nombre }}</td>
+          <td>{{ v.fecha.strftime('%d/%m/%Y') }}</td>
+          <td class="fw-600">S/ {{ "%.2f"|format(v.total) }}</td>
+          <td><span class="badge-estado badge-{{ 'entregado' if v.estado=='Entregado' else 'pendiente' }}">{{ v.estado }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Aún no hay pedidos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const cereza = '#B5172E', oro = '#C9A24B', rosa = '#E9B7BE';
+
+// Ventas mensuales
+new Chart(document.getElementById('graficoVentas'), {
+  type: 'line',
+  data: {
+    labels: {{ etiquetas|tojson }},
+    datasets: [{
+      label: 'Ventas (S/)',
+      data: {{ valores|tojson }},
+      borderColor: cereza,
+      backgroundColor: 'rgba(181,23,46,.10)',
+      fill: true, tension: .4, borderWidth: 3,
+      pointBackgroundColor: cereza, pointRadius: 5
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, grid: { color: '#f0e6e0' } }, x: { grid: { display: false } } }
+  }
+});
+
+// Top productos
+new Chart(document.getElementById('graficoTop'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ top_nombres|tojson }},
+    datasets: [{
+      data: {{ top_valores|tojson }},
+      backgroundColor: [cereza, oro, rosa, '#8E1023', '#f0c9cf'],
+      borderWidth: 2, borderColor: '#fff'
+    }]
+  },
+  options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+});
+</script>
+{% endblock %}

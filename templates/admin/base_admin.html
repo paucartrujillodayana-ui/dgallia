@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}Panel · D'Gallia{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-body">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <a class="marca-script" href="{{ url_for('dashboard') }}">D'Gallia</a>
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{% if seccion=='dashboard' %}activo{% endif %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+      <a href="{{ url_for('admin_productos') }}" class="{% if seccion=='productos' %}activo{% endif %}"><i class="bi bi-box-seam"></i> Productos</a>
+      <a href="{{ url_for('admin_movimientos') }}" class="{% if seccion=='movimientos' %}activo{% endif %}"><i class="bi bi-receipt"></i> Movimientos</a>
+      <hr style="border-color:rgba(255,255,255,.1)">
+      <a href="{{ url_for('index') }}"><i class="bi bi-shop"></i> Ver tienda</a>
+      <a href="{{ url_for('logout') }}" class="salir"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</a>
+    </nav>
+  </aside>
+
+  <!-- Contenido -->
+  <main class="contenido">
+    <div class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-icono d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('abierto')"><i class="bi bi-list fs-4"></i></button>
+        <h4>{% block encabezado %}Panel{% endblock %}</h4>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small d-none d-sm-inline">Hola, Dayana</span>
+        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:42px;height:42px;background:var(--cereza);color:#fff;font-weight:600">D</div>
+      </div>
+    </div>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for categoria, msg in mensajes %}
+        <div class="alert alert-{{ categoria }} alert-dismissible fade show">{{ msg }}
+          <button class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

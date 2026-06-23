@@ -1,0 +1,159 @@
+{% extends "admin/base_admin.html" %}
+{% set seccion = 'productos' %}
+{% block titulo %}Productos · D'Gallia{% endblock %}
+{% block encabezado %}Gestión de productos{% endblock %}
+
+{% block contenido %}
+<div class="panel">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h5 class="mb-0"><i class="bi bi-box-seam me-2" style="color:var(--cereza)"></i>Catálogo ({{ productos|length }})</h5>
+    <button class="btn btn-cereza" onclick="nuevoProducto()"><i class="bi bi-plus-lg me-1"></i> Nuevo producto</button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table tabla-dgallia align-middle">
+      <thead>
+        <tr><th></th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for p in productos %}
+        <tr>
+          <td><img src="{{ p.imagen or 'https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=200' }}" class="mini-foto"></td>
+          <td>
+            <div class="fw-600">{{ p.nombre }}</div>
+            <small class="text-muted">{{ p.descripcion[:40] }}{% if p.descripcion|length > 40 %}…{% endif %}</small>
+          </td>
+          <td><span class="badge bg-light text-dark border">{{ p.categoria }}</span></td>
+          <td class="fw-600">S/ {{ "%.2f"|format(p.precio) }}</td>
+          <td>
+            {% if p.stock <= 5 %}<span class="text-danger fw-600">{{ p.stock }}</span>{% else %}{{ p.stock }}{% endif %}
+          </td>
+          <td>
+            {% if p.activo %}<span class="badge-estado badge-entregado">Activo</span>
+            {% else %}<span class="badge-estado badge-pendiente">Oculto</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <button class="btn-icono btn-editar"
+              onclick='editarProducto({{ p.to_dict()|tojson }})'><i class="bi bi-pencil-square"></i></button>
+            <button class="btn-icono btn-eliminar" onclick="confirmarEliminar({{ p.id }}, '{{ p.nombre }}')"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No hay productos. ¡Agrega el primero!</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal crear / editar -->
+<div class="modal fade" id="modalProducto" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border-radius:20px;border:none">
+      <form method="post" action="{{ url_for('guardar_producto') }}">
+        <div class="modal-header" style="background:var(--crema-2);border:none">
+          <h5 class="modal-title" id="tituloModal" style="font-family:'Playfair Display',serif">Nuevo producto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id" id="f-id">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label small fw-600">Nombre *</label>
+              <input type="text" name="nombre" id="f-nombre" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-600">Categoría</label>
+              <input type="text" name="categoria" id="f-categoria" class="form-control" list="cats" value="Tortas">
+              <datalist id="cats"><option>Tortas</option><option>Postres</option><option>Bocaditos</option></datalist>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-600">Descripción</label>
+              <textarea name="descripcion" id="f-descripcion" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-600">Precio (S/) *</label>
+              <input type="number" step="0.01" name="precio" id="f-precio" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-600">Stock</label>
+              <input type="number" name="stock" id="f-stock" class="form-control" value="0">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="activo" id="f-activo" checked>
+                <label class="form-check-label" for="f-activo">Visible en tienda</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-600">URL de la imagen</label>
+              <input type="url" name="imagen" id="f-imagen" class="form-control" placeholder="https://...">
+              <small class="text-muted">Pega el enlace de una foto (por ejemplo de Unsplash o Imgur).</small>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="border:none">
+          <button type="button" class="btn btn-contorno btn-sm" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-cereza btn-sm">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal eliminar -->
+<div class="modal fade" id="modalEliminar" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:20px;border:none">
+      <div class="modal-body text-center p-4">
+        <i class="bi bi-exclamation-triangle text-danger" style="font-size:2.5rem"></i>
+        <h5 class="mt-2" style="font-family:'Playfair Display',serif">¿Eliminar producto?</h5>
+        <p class="text-muted mb-4">Vas a eliminar <strong id="nombre-eliminar"></strong>. Esta acción no se puede deshacer.</p>
+        <form method="post" id="form-eliminar" class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-contorno btn-sm" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-cereza btn-sm">Sí, eliminar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const modalProducto = new bootstrap.Modal(document.getElementById('modalProducto'));
+const modalEliminar = new bootstrap.Modal(document.getElementById('modalEliminar'));
+
+function nuevoProducto(){
+  document.getElementById('tituloModal').textContent = 'Nuevo producto';
+  document.getElementById('f-id').value = '';
+  document.getElementById('f-nombre').value = '';
+  document.getElementById('f-categoria').value = 'Tortas';
+  document.getElementById('f-descripcion').value = '';
+  document.getElementById('f-precio').value = '';
+  document.getElementById('f-stock').value = '0';
+  document.getElementById('f-imagen').value = '';
+  document.getElementById('f-activo').checked = true;
+  modalProducto.show();
+}
+
+function editarProducto(p){
+  document.getElementById('tituloModal').textContent = 'Editar producto';
+  document.getElementById('f-id').value = p.id;
+  document.getElementById('f-nombre').value = p.nombre;
+  document.getElementById('f-categoria').value = p.categoria;
+  document.getElementById('f-descripcion').value = p.descripcion;
+  document.getElementById('f-precio').value = p.precio;
+  document.getElementById('f-stock').value = p.stock;
+  document.getElementById('f-imagen').value = p.imagen;
+  document.getElementById('f-activo').checked = p.activo;
+  modalProducto.show();
+}
+
+function confirmarEliminar(id, nombre){
+  document.getElementById('nombre-eliminar').textContent = nombre;
+  document.getElementById('form-eliminar').action = '/admin/productos/eliminar/' + id;
+  modalEliminar.show();
+}
+</script>
+{% endblock %}
